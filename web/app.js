@@ -395,6 +395,12 @@ window.addEventListener('message', (event) => {
     }
 });
 
+// a drag aborted by the browser never fires dragend, so clear any stale
+// state on the next plain mouse release (mouseup does not fire during a drag)
+document.addEventListener('mouseup', () => {
+    state.drag = null;
+});
+
 // dragging an item onto the empty background drops it on the ground
 el.app.addEventListener('dragover', (event) => event.preventDefault());
 el.app.addEventListener('drop', (event) => {
