@@ -374,6 +374,10 @@ function update(data) {
     render();
 }
 
+// special slots live in the static markup, so they are wired up once here
+// instead of on every render like the generated grid slots
+document.querySelectorAll('.slot.special, .slot.gear').forEach(attachSlotEvents);
+
 window.addEventListener('message', (event) => {
     const data = event.data || {};
     switch (data.action) {
