@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>mxp6 inventory</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="stage">
+            <!-- left / player inventory -->
+            <section class="panel panel-left" id="panel-left">
+                <header class="panel-head">
+                    <span class="panel-title" id="left-title">BACKPACK</span>
+                    <span class="panel-weight" id="left-weight">0/0</span>
+                </header>
+                <div class="panel-edge"></div>
+                <div class="grid" id="left-grid"></div>
+            </section>
+
+            <!-- middle / special slots -->
+            <section class="middle">
+                <div class="weapon-row">
+                    <div class="special-group">
+                        <span class="special-label">PRIMARY</span>
+                        <div class="slot special" data-slot="primary" data-inv="player"></div>
+                    </div>
+                    <div class="special-group">
+                        <span class="special-label">SECONDARY</span>
+                        <div class="slot special" data-slot="secondary" data-inv="player"></div>
+                    </div>
+                </div>
+
+                <div class="quick-block">
+                    <span class="special-label">QUICK USE</span>
+                    <div class="quick-row">
+                        <div class="slot special" data-slot="quick1" data-inv="player"></div>
+                        <div class="slot special" data-slot="quick2" data-inv="player"></div>
+                        <div class="slot special" data-slot="quick3" data-inv="player"></div>
+                    </div>
+                </div>
+
+                <div class="gear-block">
+                    <span class="special-label">GEAR</span>
+                    <div class="slot gear" data-slot="gear" data-inv="player"></div>
+                    <span class="gear-value" id="gear-value">0</span>
+                </div>
+            </section>
+
+            <!-- right / secondary inventory (ground, stash, trunk...) -->
+            <section class="panel panel-right" id="panel-right">
+                <header class="panel-head">
+                    <span class="panel-title" id="right-title"></span>
+                    <span class="panel-weight" id="right-weight">0/0</span>
+                </header>
+                <div class="panel-edge"></div>
+                <div class="grid" id="right-grid"></div>
+            </section>
+        </div>
+
+        <div id="tooltip" class="tooltip hidden"></div>
+
+        <div id="split-modal" class="modal hidden">
+            <div class="modal-body">
+                <span class="modal-title">SPLIT AMOUNT</span>
+                <input type="number" id="split-input" min="1" value="1" />
+                <div class="modal-actions">
+                    <button id="split-confirm">CONFIRM</button>
+                    <button id="split-cancel">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

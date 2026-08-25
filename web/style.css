@@ -1,0 +1,396 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
+
+:root {
+    --cell: 76px;
+    --gap: 6px;
+    --cell-bg: #1b1b1d;
+    --cell-bg-empty: #17171a;
+    --stripe: rgba(255, 255, 255, 0.045);
+    --accent: #ff5b1a;
+    --danger: #ff2f2f;
+    --text: #e8e8e8;
+    --muted: #8b8b8b;
+    --tilt: 1.3deg;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    color: var(--text);
+}
+
+.hidden {
+    display: none !important;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    /* the game world stays visible behind a dark blur, like the reference */
+    background: rgba(8, 8, 10, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 46px;
+}
+
+/* ---------- panels ---------- */
+
+.panel {
+    position: relative;
+    padding-top: 30px;
+}
+
+.panel-head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.panel-weight {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--danger);
+}
+
+/* slanted accent line under the panel title */
+.panel-edge {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), rgba(255, 91, 26, 0.15));
+    transform-origin: left center;
+}
+
+.panel-left .panel-edge {
+    transform: rotate(var(--tilt));
+}
+
+.panel-right .panel-edge {
+    transform-origin: right center;
+    transform: rotate(calc(var(--tilt) * -1));
+    background: linear-gradient(270deg, var(--accent), rgba(255, 91, 26, 0.15));
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 5), var(--cell));
+    gap: var(--gap);
+}
+
+/* ---------- slots ---------- */
+
+.slot {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 3px;
+    background-color: var(--cell-bg-empty);
+    background-image: repeating-linear-gradient(
+        45deg,
+        var(--stripe) 0 2px,
+        transparent 2px 9px
+    );
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.slot.filled {
+    background-color: var(--cell-bg);
+    border-top: 2px solid var(--rarity, #8d8d8d);
+}
+
+.slot.drag-over {
+    box-shadow: inset 0 0 0 1px var(--accent), 0 0 12px rgba(255, 91, 26, 0.35);
+}
+
+.slot.dragging {
+    opacity: 0.35;
+}
+
+.slot.invalid {
+    box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.slot img.item-image {
+    position: absolute;
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+
+/* text fallback when an item png is missing */
+.slot .item-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    color: #cfcfcf;
+    pointer-events: none;
+}
+
+.slot .count {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #dcdcdc;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+
+/* durability / condition strip, blue like the reference mags */
+.slot .durability {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #cfe3ff;
+    pointer-events: none;
+}
+
+.slot .durability::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #2f80ed;
+    box-shadow: 0 0 5px #2f80ed;
+}
+
+/* usable indicator dot, bottom right */
+.slot .usable-dot {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1px solid #37d67a;
+    box-shadow: 0 0 5px rgba(55, 214, 122, 0.6);
+    pointer-events: none;
+}
+
+.slot .usable-dot.empty-ammo {
+    border-color: var(--danger);
+    box-shadow: 0 0 5px rgba(255, 47, 47, 0.6);
+}
+
+/* hotkey number, bottom left of special slots */
+.slot .hotkey {
+    position: absolute;
+    left: 4px;
+    bottom: 3px;
+    min-width: 13px;
+    padding: 0 3px;
+    border-radius: 2px;
+    background: #2a2a2d;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    color: #d6d6d6;
+    pointer-events: none;
+}
+
+/* ---------- middle column ---------- */
+
+.middle {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 4px;
+}
+
+.weapon-row {
+    display: flex;
+    gap: var(--gap);
+}
+
+.special-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.special-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--danger);
+}
+
+.quick-block,
+.gear-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.quick-row {
+    display: flex;
+    gap: var(--gap);
+}
+
+.slot.gear {
+    width: calc(var(--cell) * 2 + var(--gap));
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slot.gear::after {
+    content: '\2296';
+    font-size: 20px;
+    color: #6d6d6d;
+}
+
+.slot.gear.filled::after {
+    content: none;
+}
+
+.gear-value {
+    align-self: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #cfcfcf;
+}
+
+/* ---------- tooltip ---------- */
+
+.tooltip {
+    position: fixed;
+    z-index: 30;
+    min-width: 170px;
+    max-width: 240px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent);
+    border-radius: 3px;
+    background: rgba(15, 15, 17, 0.96);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+.tooltip .tt-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ---------- split modal ---------- */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 40;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border-top: 2px solid var(--accent);
+    border-radius: 4px;
+    background: #131315;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.modal-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--danger);
+}
+
+.modal-body input {
+    width: 180px;
+    padding: 6px 8px;
+    border: 1px solid #2c2c30;
+    border-radius: 3px;
+    background: #1b1b1d;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 3px;
+    background: #26262a;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.modal-actions button#split-confirm {
+    background: var(--accent);
+    color: #101010;
+}
